@@ -1,0 +1,6 @@
+# Configuration is maintained in one file: ../../values/plantuml.yaml
+# https://github.com/mef-dev/k8s/blob/dev/helm/values/plantuml.yaml
+# This chart has no built-in configuration. Pass the complete file explicitly.
+# Run from the repository root:
+# helm upgrade --install plantuml helm/charts/plantuml --namespace mef-dev -f helm/values/plantuml.yaml
+{}

@@ -1,0 +1,6 @@
+# Configuration is maintained in one file: ../../values/storage.yaml
+# https://github.com/mef-dev/k8s/blob/dev/helm/values/storage.yaml
+# This chart has no built-in configuration. Pass the complete file explicitly.
+# Run from the repository root:
+# helm upgrade --install storage helm/charts/storage --namespace mef-dev -f helm/values/storage.yaml
+{}
