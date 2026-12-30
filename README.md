@@ -1381,8 +1381,8 @@ For a manual installation, retain `KUBE_CONTEXT` from step 1. Commands below use
 ### Update an application
 
 Change the component's complete values file, then run the same command again.
-To fetch a newly published `latest` image when the tag string is unchanged, restart
-the Deployment after the Helm upgrade:
+To move to another release, set `image.tag` to its published version. A changed tag
+rolls the Pods by itself; the restart below is needed only when the tag is unchanged:
 
 ```bash
 # Manual installation:
@@ -1404,7 +1404,7 @@ deployment "api" successfully rolled out
 ```
 
 `image.pullPolicy: Always` pulls the tag when a container starts. An unchanged
-`latest` tag by itself does not trigger Pod replacement. Restart only the intended
+tag by itself does not trigger Pod replacement. Restart only the intended
 application; coordinate database restarts separately.
 
 **OK:** the Helm revision increases, the Deployment rollout completes and API access
@@ -1756,7 +1756,7 @@ be provisioned with equivalent access. This matters with NFS root squash and CSI
 that do not manage filesystem ownership. Shared volumes must support `ReadWriteMany`
 when consumers run on different nodes; a node-local disk does not provide that capability.
 
-`digitalbss/pgvector:latest` contains PostgreSQL 16 with the pgvector extension.
+`digitalbss/pgvector:pg16` contains PostgreSQL 16 with the pgvector extension.
 Do not point a different PostgreSQL major version at an old data directory.
 The chart bootstraps `CREATE EXTENSION IF NOT EXISTS vector` only for a new database directory.
 
@@ -1795,18 +1795,17 @@ backups independently and check your PV reclaim policy.
 
 | Component | Image |
 |---|---|
-| apps | `digitalbss/apps:latest` |
-| api | `digitalbss/api:latest` |
-| knowledge-graph | `digitalbss/knowledge-graph:latest` |
-| servicehost | `digitalbss/servicehost:latest` |
-| mssql | `digitalbss/mssql:latest` |
-| db-update | `digitalbss/db-update:latest` |
-| plantuml | `plantuml/plantuml-server:latest` |
-| pgvector | `digitalbss/pgvector:latest` |
+| apps | `digitalbss/apps:2.6.27.6` |
+| api | `digitalbss/api:2.6.27.7` |
+| knowledge-graph | `digitalbss/knowledge-graph:2.6.27.7` |
+| servicehost | `digitalbss/servicehost:2.6.27.7` |
+| mssql | `digitalbss/mssql:2.6.27.7` |
+| db-update | `digitalbss/db-update:2.6.27.7` |
+| plantuml | `plantuml/plantuml-server:v1.2026.10` |
+| pgvector | `digitalbss/pgvector:pg16` |
 
-Images use tags with `image.pullPolicy: Always`. The supplied pgvector image uses
-PostgreSQL 16; the `pg16` tag is also available in `digitalbss/pgvector` when an explicit
-major-version tag is needed. Do not change the PostgreSQL major version on an existing
+The supplied values pin published tags instead of `latest`. Images are pulled with
+`image.pullPolicy: Always`. The `pg16` pgvector image uses PostgreSQL 16. Do not change the PostgreSQL major version on an existing
 data directory without a database migration.
 `applicationVersion` in db-update is the schema/application version passed to the
 migration, independent of the image tag. Set it for the database release you intend to apply.

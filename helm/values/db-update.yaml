@@ -1,6 +1,6 @@
 image:
   repository: digitalbss/db-update
-  tag: latest
+  tag: 2.6.27.7
   pullPolicy: Always
 imagePullSecrets: []
 migration:
