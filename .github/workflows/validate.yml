@@ -1,0 +1,78 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.14.4
+
+      - name: Shell scripts
+        run: |
+          bash -n install.sh
+          shellcheck -S warning install.sh helm/charts/db-update/files/update.sh
+
+      - name: Lint and render charts
+        run: |
+          for chart in helm/charts/*/; do
+            name=$(basename "$chart")
+            helm lint "$chart" -f "helm/values/$name.yaml"
+            helm template "$name" "$chart" -n mef-dev --kube-version 1.31.0 \
+              -f "helm/values/$name.yaml" > /dev/null
+          done
+
+      - name: Render routing profiles
+        run: |
+          find helm/values/ingress -name '*.yaml' | sort | while read -r profile; do
+            name=$(basename "$profile" .yaml)
+            [ -d "helm/charts/$name" ] || continue
+            echo "$profile"
+            helm template "$name" "helm/charts/$name" -n mef-dev --kube-version 1.31.0 \
+              -f "helm/values/$name.yaml" -f "$profile" > /dev/null
+          done
+
+      - name: Plugin manifest matches packages
+        working-directory: deployment-packages
+        run: |
+          diff <(jq -r '.Artifacts[].Path' manifest.json | sort) <(ls -- *.zip | sort)
+          for package in *.zip; do unzip -tq "$package"; done
+
+      - name: Image tags are pinned and published
+        run: |
+          for chart in helm/charts/*/; do
+            name=$(basename "$chart")
+            helm template "$name" "$chart" -n mef-dev --kube-version 1.31.0 \
+              -f "helm/values/$name.yaml"
+          done > "$RUNNER_TEMP/rendered.yaml"
+          images=$(sed -nE 's/^ *(- )?image: *"?([^" ]+)"?.*/\2/p' "$RUNNER_TEMP/rendered.yaml" | sort -u)
+          test -n "$images"
+          status=0
+          for image in $images; do
+            repository=${image%:*}
+            tag=${image##*:}
+            if [ "$tag" = latest ]; then
+              echo "::error::$image is not pinned"
+              status=1
+            elif curl -fsS --retry 3 -o /dev/null \
+              "https://hub.docker.com/v2/repositories/$repository/tags/$tag"; then
+              echo "ok $image"
+            else
+              echo "::error::$image is not published"
+              status=1
+            fi
+          done
+          exit $status

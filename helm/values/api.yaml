@@ -4,7 +4,7 @@ replicaCount: 1
 revisionHistoryLimit: 3
 image:
   repository: digitalbss/api
-  tag: latest
+  tag: 2.6.27.7
   pullPolicy: Always
 imagePullSecrets: []
 containerPort: 5000

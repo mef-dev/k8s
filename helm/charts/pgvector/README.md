@@ -7,7 +7,7 @@ helm upgrade --install pgvector helm/charts/pgvector --namespace mef-dev --creat
 ```
 
 Read [installation](../../../README.md#1-prepare-the-repository-and-namespace) before running the command.
-Default container: `digitalbss/pgvector:latest` (PostgreSQL 16 with pgvector); Service port `5432`.
+Default container: `digitalbss/pgvector:pg16` (PostgreSQL 16 with pgvector); Service port `5432`.
 Use the complete configuration in [pgvector.yaml](../../values/pgvector.yaml), enforced by [values.schema.json](values.schema.json)
 and described in the [shared values contract](../../../README.md#configuration).
 
